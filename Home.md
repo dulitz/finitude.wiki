@@ -1,16 +1,18 @@
 # Status
 
-* Finitude reliably exports data from the Carrier/Bryant ABCD bus to [Prometheus](https://prometheus.io/).
-* The known tables/registers are exhaustively documented in [well-commented Python](https://github.com/dulitz/finitude/registers.py).
-* Finitude exports all the data that was known to the now-unmaintained project [Infinitive](https://github.com/acd/infinitive/blob/master/infinitive.go), including
-   * blower RPM,
-   * state, a/k/a "demand:" whether the system is actively heating or cooling, and
-   * whether at stage 1 or stage 2.
-* It also exports data that was not known by Infinitive and is not reported by SAM, including
-   * the damper positions for each zone, indicating how the available heating/cooling capacity is being allocated between zones,
-   * HRV/ERV state: whether it is ventilating and at what speed, and
-   * model and serial number information for each device on the ABCD bus.
-* Finitude tracks unknown frames for later analysis and provides a useful set of functions for decoding the meaning of fields in frames.
+Finitude reliably exports data from the Carrier/Bryant ABCD bus to [Prometheus](https://prometheus.io/). The known tables/registers are exhaustively documented in [well-commented Python](https://github.com/dulitz/finitude/registers.py).
+
+Finitude exports all the data that was known to the now-unmaintained project [Infinitive](https://github.com/acd/infinitive/blob/master/infinitive.go), including
+* blower RPM,
+* state, a/k/a "demand:" whether the system is actively heating or cooling, and
+* whether at stage 1 or stage 2.
+
+It also exports data that was not known by Infinitive and is not reported by SAM, including
+* the damper positions for each zone, indicating how the available heating/cooling capacity is being allocated between zones,
+* HRV/ERV state: whether it is ventilating and at what speed, and
+* model and serial number information for each device on the ABCD bus.
+
+Finitude also tracks unknown frames for later analysis and provides a useful set of functions for decoding the meaning of fields in frames.
 
 # Goals
 
