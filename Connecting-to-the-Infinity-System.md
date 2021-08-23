@@ -1,6 +1,6 @@
 # Physical Bus
 
-The Carrier/Bryant ABCD bus is RS-485 on ABC. Standard cheap RS-485 adapters seem to work. Connect A to D-, B to D+, and C to Common or ground. _Do not connect D to anything on your adapter,_ as it is 24 VAC.
+The Carrier/Bryant ABCD bus is RS-485 on ABC. Standard cheap RS-485 adapters seem to work. Connect A to D-, B to D+, and C to Common or ground. _Do not connect D to anything on your adapter,_ as it is 24 VAC hot.
 
 An RS-485 bus works best when it is a loop, with no stub segments. If you add a stub segment for your RS-485 adapter, keep it short. Most modern RS-485 adapters do not need extra termination resistors; if yours has a termination setting I recommend disabling it. Check that your thermostat still communicates properly with the rest of your system after you attach your adapter.
 
