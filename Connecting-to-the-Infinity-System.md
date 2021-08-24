@@ -51,9 +51,16 @@ To read the register of a device, send it a READ frame containing a _three byte_
 
 Writing a register is more complex. You send a WRITE frame containing the three byte register number, followed by a three byte segment mask _if the register is segmented,_ followed by the new contents of the register. If the register is not segmented, the WRITE frame does not contain a segment mask and the WRITE will replace the contents of the entire register. If the register is segmented, the segment mask is required and it indicates which segments should be replaced by the data in the WRITE frame. The segment mask is the logical-OR of all the segment numbers that should be replaced by data in the WRITE frame.
 
-> _Note_ that regardless of the values in your segment mask, the length of the WRITE frame must equal the whole length of the register. But for segments whose segment numbers are not OR'ed into the segment mask, those data portions are ignored.
+> _Note_ that regardless of the values in your segment mask, the WRITE frame must include "new contents" that span the whole length of the register. But for segments whose segment numbers are not OR'ed into the segment mask, those portions of the data are ignored.
 
-If the register number is valid, and the segment mask is valid for a segmented register, the length of the WRITE frame is the sum of the register length plus 3 (for the register number) plus an additional 3 if the register is segmented, the device is functional, and your frame was not stepped on by another sender, the device will respond with an ACK06 frame containing the new value of the register. If the register number is invalid, or if the segment mask is invalid or missing for a segmented register (or present for a non-segmented register), or if the length is incorrect, the device will respond with a NAK frame.
+For unsegmented registers, the length of the WRITE payload should be the sum of the register length plus 3 (for the register number). For segmented registers, the length of the WRITE payload should be the sum of the register length plus 6 (for the register number and segment mask). If
+* the register number is valid, and
+* the segment mask is valid for a segmented register, and
+* the length of the WRITE frame is valid, and
+* the device is functional, and
+* your frame was not stepped on by another sender,
+
+then the device will respond with an ACK06 frame containing the new value of the register. If the register number is invalid, or if the segment mask is invalid or missing for a segmented register (or present for a non-segmented register), or if the length is incorrect, the device will respond with a NAK frame.
 
 # Analysis
 
