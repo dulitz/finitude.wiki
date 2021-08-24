@@ -18,8 +18,36 @@ Multiple devices can try to send a message at the same time and step on each oth
 
 | Device Class | Address Range | Description |
 | ------------ | ------------- | ----------- |
-| thermostat   | 1900 - 21ff, usually 0x2001 | |
-| damper controller | 0x6000 - 0x6fff, usually 0x6001 | controls damper positions for a multi-zone system |
-| NIM          | 0x8000 - 0x80ff, usually 0x8001 | controls a non-communicating air conditioner |
-| SAM          | 0x9200 - 0x92ff, usually 0x9201 | provides an RS-232 ASCII interface for controlling some parts of the system |
+| thermostat   | 1900 - 21ff, usually 2001 | e.g. Infinity Touch Thermostat; maximum 1 per system; all the brains of the outfit are here |
+| sensor       | 2200 - 2aff, usually 2201 | Infinity Smart Sensor SYSTXCCSMS01 |
+| air handler and/or furnace | 4000 - 43ff, usually 4001, 4101, or 4201 | |
+| heat pump    | 5000 - 53ff, usually 5001, 5101, or 5201 | |
+| damper controller | 6000 - 61ff, usually 6001 or 6101 | controls HRV/ERV and damper positions for a multi-zone system; maximum 2 per system |
+| NIM          | 8000 - 80ff, usually 8001 | controls a non-communicating air conditioner or HRV/ERV; maximum 1 per system |
+| SAM          | 9200 - 92ff, usually 9201 | provides an RS-232 ASCII interface for controlling some parts of the system |
+| broadcast    | f1f1 | thermostat broadcasts date and time to this address |
+
+The second byte of a device address is always observed to be 01. Rumor has it that Carrier commercial HVAC systems might use other values in the second byte of the address.
+
+The thermostat issues most READ or WRITE requests to other devices. The SAM issues a few READ and WRITE requests to the thermostat and none to other devices. Air handler 4001 attempts to read from 4101 periodically but we have never observed a response since all our systems have only one air handler. The other devices are never observed to act as bus master; they only respond to READ or WRITE requests issued by the thermostat or SAM.
+
+# Tables, Registers, and Segments
+
+The basic unit of data is the _device register._ Each register has a _register number_, an arbitrary _name_ that we have given it, and _contents_ that are a fixed length in bytes. Fields are defined at fixed byte offsets within the register contents. Each field has a specific meaning or function. The register as a whole may be read-only or read-write, but even for a read-write register not all fields may be writable.
+
+For one register number, the fields are generally the same among all devices in a device class (that is, all damper controllers will have the same fields) but the same register number on a different device class (say, an air handler) will have different fields.
+
+> _Example:_ Damper controller register 0319 is named `DamperState` and is read-only. It contains one field that is 8 bytes long. The first byte represents the damper position for zone 1, the second byte the damper position for zone 2, and so on up to zone 8. A damper position of 0 represents a fully closed damper, while 0x0f represents a fully open damper. A damper position of 0xff means that this damper controller does not have that zone.
+
+The high order portion of the register number is the table number. Tables are groups of registers. Tables have names stored in the device itself. While this fact is interesting, it's not helpful for our purposes. The registers within a single table may have some kind of similar purpose, or they may not.
+
+Adjacent fields within one register may be grouped into a segment.
+
+# Reading and Writing Registers
+
+***
+
+# Analysis
+
+The documentation of every field, and indeed the idea that a particular set of bytes form a field, was the product of someone's work. This section describes how to suss out the meaning or function of an unknown field.
 
