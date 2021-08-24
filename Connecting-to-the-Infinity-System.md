@@ -60,7 +60,7 @@ For unsegmented registers, the length of the WRITE payload should be the sum of 
 * the device is functional, and
 * your frame was not stepped on by another sender,
 
-then the device will respond with an ACK06 frame containing the new value of the register. If the register number is invalid, or if the segment mask is invalid or missing for a segmented register (or present for a non-segmented register), or if the length is incorrect, the device will respond with a NAK frame.
+then the device will respond with an ACK06 frame. [TODO: document the format of the ACK06 frame] If the register number is invalid, or if the segment mask is invalid or missing for a segmented register (or present for a non-segmented register), or if the length is incorrect, the device will respond with a NAK frame.
 
 > _Note_ that you must be prepared to resend your WRITE until you receive an ACK06 (or NAK), since your WRITE may have been clobbered by another bus master.
 
