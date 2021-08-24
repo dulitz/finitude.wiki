@@ -47,11 +47,13 @@ Some writable registers are _segmented:_ each field belongs to one segment. Segm
 
 # Reading and Writing Registers
 
-To read the register of a device, you send it a READ frame containing a _three byte_ register number; the most significant (first) byte is always zero. If the device is functional, and if your frame was not stepped on by some other bus master, and if your register number is valid, the device will respond with an ACK06 frame that includes the register number followed by the contents of the register. If the device is not functional it will not respond; if your frame was clobbered by another sender your message will be ignored; and if your register number is invalid, the device will respond with a NAK frame.
+To read the register of a device, send it a READ frame containing a _three byte_ register number; the most significant (first) byte is always zero. If the device is functional, and if your frame was not stepped on by some other bus master, and if your register number is valid, the device will respond with an ACK06 frame that includes the register number followed by the contents of the register. If the device is not functional it will not respond; if your frame was clobbered by another sender your message will be ignored; and if your register number is invalid, the device will respond with a NAK frame.
 
 Writing a register is more complex. You send a WRITE frame containing the three byte register number, followed by a three byte segment mask _if the register is segmented,_ followed by the new contents of the register. If the register is not segmented, the WRITE frame does not contain a segment mask and the WRITE will replace the contents of the entire register. If the register is segmented, the segment mask is required and it indicates which segments should be replaced by the data in the WRITE frame. The segment mask is the logical-OR of all the segment numbers that should be replaced by data in the WRITE frame.
 
 > _Note_ that regardless of the values in your segment mask, the length of the WRITE frame must equal the whole length of the register. But for segments whose segment numbers are not OR'ed into the segment mask, those data portions are ignored.
+
+If the register number is valid, and the segment mask is valid for a segmented register, the length of the WRITE frame is the sum of the register length plus 3 (for the register number) plus an additional 3 if the register is segmented, the device is functional, and your frame was not stepped on by another sender, the device will respond with an ACK06 frame containing the new value of the register. If the register number is invalid, or if the segment mask is invalid or missing for a segmented register (or present for a non-segmented register), or if the length is incorrect, the device will respond with a NAK frame.
 
 # Analysis
 
