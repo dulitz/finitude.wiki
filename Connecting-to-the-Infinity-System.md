@@ -12,6 +12,8 @@ The ABCD bus uses a bespoke protocol, not Modbus or anything you might be previo
 
 Multiple devices can try to send a message at the same time and step on each other, so recipients discard any frames with an invalid CRC, and senders resend any frame that doesn't get a response (ACK or NAK) from the destination.
 
+Multibyte fields such as CRC are always big-endian (the most significant byte goes first).
+
 [frames.py](https://github.com/dulitz/finitude/blob/master/frames.py) is the most precise documentation for this protocol.
 
 # Devices
@@ -33,19 +35,23 @@ The thermostat issues most READ or WRITE requests to other devices. The SAM issu
 
 # Tables, Registers, and Segments
 
-The basic unit of data is the _device register._ Each register has a _register number_, an arbitrary _name_ that we have given it, and _contents_ that are a fixed length in bytes. Fields are defined at fixed byte offsets within the register contents. Each field has a specific meaning or function. The register as a whole may be read-only or read-write, but even for a read-write register not all fields may be writable.
+A device's state is read by reading its registers, and the device is controlled by writing its registers. Each register has a _register number_, an arbitrary _name_ that we have given it, and _contents_ that are a fixed length in bytes. Fields are defined at fixed byte offsets within the register contents. Each field has a specific meaning or function. The register as a whole may be read-only or read-write, but even for a read-write register not all fields may be writable.
 
 For one register number, the fields are generally the same among all devices in a device class (that is, all damper controllers will have the same fields) but the same register number on a different device class (say, an air handler) will have different fields.
 
-> _Example:_ Damper controller register 0319 is named `DamperState` and is read-only. It contains one field that is 8 bytes long. The first byte represents the damper position for zone 1, the second byte the damper position for zone 2, and so on up to zone 8. A damper position of 0 represents a fully closed damper, while 0x0f represents a fully open damper. A damper position of 0xff means that this damper controller does not have that zone.
+> _Example:_ Damper controller register 0319 is named `DamperState` and is read-only. It contains one field that is 8 bytes long. The first byte represents the damper position for zone 1, the second byte the damper position for zone 2, and so on up to zone 8. Damper position 0 represents a fully closed damper, while 0x0f represents a fully open damper. A damper position of 0xff means that this damper controller does not have that zone.
 
-The high order portion of the register number is the table number. Tables are groups of registers. Tables have names stored in the device itself. While this fact is interesting, it's not helpful for our purposes. The registers within a single table may have some kind of similar purpose, or they may not.
+The high order portion of the register number is the table number. A table is simply a group of registers. Tables have names stored in the device itself. While this fact is interesting, it's not helpful for our purposes. The registers within a single table may have some kind of similar purpose, or they may not.
 
-Adjacent fields within one register may be grouped into a segment.
+Some writable registers are _segmented:_ each field belongs to one segment. Segments are numbered as powers of two: the first segment is 1, the second 2, the third 4, the fourth 8, the fifth 0x10, etc.
 
 # Reading and Writing Registers
 
-***
+To read the register of a device, you send it a READ frame containing a _three byte_ register number; the most significant (first) byte is always zero. If the device is functional, and if your frame was not stepped on by some other bus master, and if your register number is valid, the device will respond with an ACK06 frame that includes the register number followed by the contents of the register. If the device is not functional it will not respond; if your frame was clobbered by another sender your message will be ignored; and if your register number is invalid, the device will respond with a NAK frame.
+
+Writing a register is more complex. You send a WRITE frame containing the three byte register number, followed by a three byte segment mask _if the register is segmented,_ followed by the new contents of the register. If the register is not segmented, the WRITE frame does not contain a segment mask and the WRITE will replace the contents of the entire register. If the register is segmented, the segment mask is required and it indicates which segments should be replaced by the data in the WRITE frame. The segment mask is the logical-OR of all the segment numbers that should be replaced by data in the WRITE frame.
+
+> _Note_ that regardless of the values in your segment mask, the length of the WRITE frame must equal the whole length of the register. But for segments whose segment numbers are not OR'ed into the segment mask, those data portions are ignored.
 
 # Analysis
 
