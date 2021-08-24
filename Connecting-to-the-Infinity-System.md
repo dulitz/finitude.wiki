@@ -37,7 +37,7 @@ The thermostat issues most READ or WRITE requests to other devices. The SAM issu
 
 A device's state is read by reading its registers, and the device is controlled by writing its registers. Each register has a _register number_, an arbitrary _name_ that we have given it, and _contents_ that are a fixed length in bytes. Fields are defined at fixed byte offsets within the register contents. Each field has a specific meaning or function. The register as a whole may be read-only or read-write, but even for a read-write register not all fields may be writable.
 
-For one register number, the fields are generally the same among all devices in a device class (that is, all damper controllers will have the same fields) but the same register number on a different device class (say, an air handler) will have different fields.
+For one register number, the fields are generally the same among all devices in a device class (that is, any damper controller will have the same fields), but the same register number on a different device class (say, an air handler) may have different fields.
 
 > _Example:_ Damper controller register 0319 is named `DamperState` and is read-only. It contains one field that is 8 bytes long. The first byte represents the damper position for zone 1, the second byte the damper position for zone 2, and so on up to zone 8. Damper position 0 represents a fully closed damper, while 0x0f represents a fully open damper. A damper position of 0xff means that this damper controller does not have that zone.
 
