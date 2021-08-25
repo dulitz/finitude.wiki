@@ -33,5 +33,7 @@ Finitude also tracks unknown frames for later analysis and provides a useful set
 4. Observe any register changes when HRV/ERV modes are modified at the thermostat.
 5. Observe any register changes when heating control modes are modified at the thermostat.
 6. Test writing setpoints to the thermostat.
+
 ...
+
 low. Test writing occupancy status and vacation state.
