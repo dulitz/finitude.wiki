@@ -8,9 +8,9 @@ The bus operates at 38400 bps, 8-N-1.
 
 # Framing Protocol
 
-The ABCD bus uses a bespoke protocol, not Modbus or anything you might be previously familiar with. Each frame has a source address, a destination address, a function (READ, WRITE, ACK, NAK, etc.), a length, data (depending on the function), and a CRC word. In response to a READ frame, the destination sends an ACK containing the requested data, or NAK if the data cannot be read. In response to a WRITE frame, the destination sends an ACK confirming the write or NAK if the data cannot be written.
+The ABCD bus uses a bespoke protocol, not Modbus or anything you might be previously familiar with. Each frame has a source address, a destination address, a function (READ, WRITE, ACK, NACK, etc.), a length, data (depending on the function), and a CRC word. In response to a READ frame, the destination sends an ACK containing the requested data, or NACK if the data cannot be read. In response to a WRITE frame, the destination sends an ACK confirming the write or NACK if the data cannot be written.
 
-Multiple devices can try to send a message at the same time and step on each other, so recipients discard any frames with an invalid CRC, and senders resend any frame that doesn't get a response (ACK or NAK) from the destination.
+Multiple devices can try to send a message at the same time and step on each other, so recipients discard any frames with an invalid CRC, and senders resend any frame that doesn't get a response (ACK or NACK) from the destination.
 
 Multibyte fields such as CRC are always big-endian (the most significant byte goes first).
 
@@ -47,7 +47,7 @@ Some writable registers are _segmented:_ each field belongs to one segment. Segm
 
 # Reading and Writing Registers
 
-To read the register of a device, send it a READ frame containing a _three byte_ register number; the most significant (first) byte is always zero. If the device is functional, and if your frame was not stepped on by some other bus master, and if your register number is valid, the device will respond with an ACK06 frame that includes the register number followed by the contents of the register. If the device is not functional it will not respond; if your frame was clobbered by another sender your message will be ignored; and if your register number is invalid, the device will respond with a NAK frame.
+To read the register of a device, send it a READ frame containing a _three byte_ register number; the most significant (first) byte is always zero. If the device is functional, and if your frame was not stepped on by some other bus master, and if your register number is valid, the device will respond with an ACK06 frame that includes the register number followed by the contents of the register. If the device is not functional it will not respond; if your frame was clobbered by another sender your message will be ignored; and if your register number is invalid, the device will respond with a NACK frame.
 
 Writing a register is more complex. You send a WRITE frame containing the three byte register number, followed by a three byte segment mask _if the register is segmented,_ followed by the new contents of the register. If the register is not segmented, the WRITE frame does not contain a segment mask and the WRITE will replace the contents of the entire register. If the register is segmented, the segment mask is required and it indicates which segments should be replaced by the data in the WRITE frame. The segment mask is the logical-OR of all the segment numbers that should be replaced by data in the WRITE frame.
 
@@ -60,9 +60,9 @@ For unsegmented registers, the length of the WRITE payload should be the sum of 
 * the device is functional, and
 * your frame was not stepped on by another sender,
 
-then the device will respond with an ACK06 frame. [TODO: document the format of the ACK06 frame] If the register number is invalid, or if the segment mask is invalid or missing for a segmented register (or present for a non-segmented register), or if the length is incorrect, the device will respond with a NAK frame.
+then the device will respond with an ACK06 frame. [TODO: document the format of the ACK06 frame] If the register number is invalid, or if the segment mask is invalid or missing for a segmented register (or present for a non-segmented register), or if the length is incorrect, the device will respond with a NACK frame.
 
-> _Note_ that you must be prepared to resend your WRITE until you receive an ACK06 (or NAK), since your WRITE may have been clobbered by another bus master.
+> _Note_ that you must be prepared to resend your WRITE until you receive an ACK06 (or NACK), since your WRITE may have been clobbered by another bus master.
 
 [registers.py](https://github.com/dulitz/finitude/blob/master/registers.py) is the most precise documentation of what registers exist and what their fields mean.
 
