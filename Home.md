@@ -23,7 +23,7 @@ Finitude also tracks unknown frames for later analysis and provides a useful set
 * Change the heat pump vs. furnace-or-resistive vs. system-in-control setting without being at the thermostat. This would allow switching from heat pump to gas furnace when electricity load must be limited. SAM does not support this.
 * Emulate an Infinity Smart Sensor to set the thermostat's representation of the current temperature of a zone.
 * Read and reset reminder settings for consumables.
-* Set occupancy status of each zone. The Infinity Remote Sensor does not do this. The SAM does support it.
+* Set occupancy status of each zone. The Infinity Remote Sensor does not do this.
 
 # Plan
 
