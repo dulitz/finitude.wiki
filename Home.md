@@ -1,6 +1,6 @@
 # Status
 
-Finitude reliably exports data from the Carrier/Bryant ABCD bus to [Prometheus](https://prometheus.io/). The known tables/registers are exhaustively documented in [well-commented Python](https://github.com/dulitz/finitude/registers.py).
+Finitude reliably exports data from the Carrier/Bryant ABCD bus to [Prometheus](https://prometheus.io/). The known tables/registers are exhaustively documented in [well-commented Python](https://github.com/dulitz/finitude/blob/master/registers.py).
 
 Finitude exports all the data that was known to the now-unmaintained project [Infinitive](https://github.com/acd/infinitive/blob/master/infinitive.go), including
 * blower RPM,
