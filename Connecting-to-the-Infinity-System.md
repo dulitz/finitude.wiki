@@ -56,8 +56,10 @@ Writing a register is more complex. You send a WRITE frame containing the three 
 
 For unsegmented registers, the length of the WRITE payload should be the sum of the register length plus 3 (for the register number). For segmented registers, the length of the WRITE payload should be the sum of the register length plus 6 (for the register number and segment mask). If
 * the register number is valid, and
+* the register is writable, and
 * the segment mask is valid for a segmented register, and
-* the length of the WRITE frame is valid, and
+* the length of the WRITE frame is valid for the register's length, and
+* the data in the fields is within range, and
 * the device is functional, and
 * your frame was not stepped on by another sender,
 
