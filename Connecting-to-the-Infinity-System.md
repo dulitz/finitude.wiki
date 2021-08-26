@@ -27,6 +27,7 @@ Multibyte fields such as CRC are always big-endian (the most significant byte go
 | damper controller | 6000 - 61ff, usually 6001 or 6101 | controls HRV/ERV and damper positions for a multi-zone system; maximum 2 per system |
 | NIM          | 8000 - 80ff, usually 8001 | controls a non-communicating air conditioner or HRV/ERV; maximum 1 per system |
 | SAM          | 9200 - 92ff, usually 9201 | provides an RS-232 ASCII interface for controlling some parts of the system |
+| service tool | ?? | takes over from thermostat when servicing a heat pump, allows tech to control system from heat pump location |
 | broadcast    | f1f1 | thermostat broadcasts date and time to this address |
 
 The second byte of a device address is always observed to be 01. Rumor has it that Carrier commercial HVAC systems might use other values in the second byte of the address.
