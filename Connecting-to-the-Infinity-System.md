@@ -1,6 +1,6 @@
 # Physical Bus
 
-The Carrier/Bryant ABCD bus is RS-485 on ABC. Standard cheap RS-485 adapters seem to work. Connect A to D+, B to D-, and C to Common or ground. _Do not connect D to anything on your adapter,_ as it is 24 VAC hot.
+The Carrier/Bryant ABCD bus is RS-485 on ABC. Standard cheap RS-485 adapters seem to work. Connect A to D+, B to D-, and C to Common or ground. _Do not connect D to anything on your adapter,_ as it is 24 VAC hot. Carrier recommends ordinary thermostat wire, 22 AWG or larger, or 20 AWG for runs over 100 feet. Solid, stranded, shielded, unshielded, all should work fine.
 
 An RS-485 bus works best when it is a loop, with no stub segments. If you add a stub segment for your RS-485 adapter, keep it short. Most modern RS-485 adapters do not need extra termination resistors; if yours has a termination setting I recommend disabling it. Check that your thermostat still communicates properly with the rest of your system after you attach your adapter.
 
@@ -20,8 +20,8 @@ Multibyte fields such as CRC are always big-endian (the most significant byte go
 
 | Device Class | Address Range | Description |
 | ------------ | ------------- | ----------- |
-| thermostat   | 1900 - 21ff, usually 2001 | e.g. Infinity Touch Thermostat; maximum 1 per system; all the brains of the outfit are here |
-| sensor       | 2200 - 2aff, usually 2201 | Infinity Smart Sensor SYSTXCCSMS01; maximum 8 per system |
+| thermostat   | 1900 - 20ff, usually 2001 | e.g. Infinity Touch Thermostat; maximum 1 per system; all the brains of the outfit are here |
+| sensor       | 2100 - 28ff, usually 2201 | Infinity Smart Sensor SYSTXCCSMS01; maximum 8 per system |
 | air handler and/or furnace | 4000 - 43ff, usually 4001, 4101, or 4201 | |
 | heat pump    | 5000 - 53ff, usually 5001, 5101, or 5201 | |
 | damper controller | 6000 - 61ff, usually 6001 or 6101 | controls HRV/ERV and damper positions for a multi-zone system; maximum 2 per system |
