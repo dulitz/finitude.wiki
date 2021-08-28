@@ -48,3 +48,6 @@ Finitude also tracks unknown frames for later analysis and provides a useful set
   * reset to 0% used of filter, UV lamp, humidifier pad, and ventilator pad
   * set zone names
   * set vacation mode, number of hours, temp range, humidity range, fan mode
+8. Emulate a Smart Sensor using temperature data from SmartThings
+9. Emulate a remote humidity sensor using humidity data from SmartThings
+10. Emulate a damper control module using third-party damper controllers via e.g. SmartThings
