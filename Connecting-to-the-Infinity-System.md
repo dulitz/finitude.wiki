@@ -26,7 +26,7 @@ Multibyte fields such as CRC are always big-endian (the most significant byte go
 | heat pump    | 5000 - 53ff, usually 5001, 5101, or 5201 | 25VNA8 at 5201 |
 | damper controller | 6000 - 61ff, usually 6001 | controls HRV/ERV and damper positions for a multi-zone system; maximum 2 per system; 6001 zones 1-4, 6101 zones 5-8 |
 | NIM          | 8000 - 80ff, usually 8001 | controls a non-communicating air conditioner or HRV/ERV; maximum 1 per system |
-| SAM          | 9200 - 92ff, usually 9201 | provides an RS-232 ASCII interface for controlling some parts of the system |
+| SAM          | 9200 - 92ff, usually 9201 | provides an RS-232 ASCII interface to the system |
 | service tool | ?? | takes over from thermostat when servicing a heat pump, allows tech to control system from heat pump location |
 | broadcast    | f1f1 | thermostat broadcasts date and time to this address |
 
