@@ -32,8 +32,19 @@ Finitude also tracks unknown frames for later analysis and provides a useful set
 3. Observe SAM writing new setpoints to thermostat registers, including humidity targets.
 4. Observe any register changes when HRV/ERV modes are modified at the thermostat.
 5. Observe any register changes when heating control modes are modified at the thermostat.
-6. Test writing setpoints to the thermostat.
-
-...
-
-low. Test writing occupancy status and vacation state.
+6. Create a Grafana dashboard for the current state of the system.
+  * all settings (from below)
+  * heating/cooling state and stage
+  * humidifier state
+  * HRV/ERV state
+  * air handler fan speed
+  * percentage used of filter, UV lamp, humidifier pad, and ventilator pad
+  * dealer name and phone
+7. Create an API to change setpoints and modes.
+  * set system mode
+  * set per-zone cool setpoint, heat setpoint, and fan mode
+  * set per-zone occupancy
+  * set per-zone humidity target
+  * reset to 0% used of filter, UV lamp, humidifier pad, and ventilator pad
+  * set zone names
+  * set vacation mode, number of hours, temp range, humidity range, fan mode
