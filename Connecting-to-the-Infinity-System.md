@@ -2,7 +2,7 @@
 
 The Carrier/Bryant ABCD bus is RS-485 on ABC. Standard cheap RS-485 adapters seem to work. Connect A to D+, B to D-, and C to Common or ground. _Do not connect D to anything on your adapter,_ as it is 24 VAC hot. Carrier recommends ordinary thermostat wire, 22 AWG or larger, or 20 AWG for runs over 100 feet. Solid, stranded, shielded, unshielded, all should work fine according to Carrier.
 
-An RS-485 bus works best when it is a loop, with no stub segments. If you add a stub segment for your RS-485 adapter, keep it short. Most modern RS-485 adapters do not need extra termination resistors; if yours has a termination setting I recommend disabling it. Check that your thermostat still communicates properly with the rest of your system after you attach your adapter.
+An RS-485 bus works best when it is a loop, with no stub segments. Second best is to unroll the loop so there are exactly two endpoints, again with no stub segments. If you add a stub segment for your RS-485 adapter, keep it short. Most modern RS-485 adapters do not need extra termination resistors. If yours has a termination setting I recommend disabling it. Check that your thermostat still communicates properly with the rest of your system after you attach your adapter.
 
 The bus operates at 38400 bps, 8-N-1.
 
