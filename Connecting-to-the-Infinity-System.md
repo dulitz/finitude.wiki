@@ -20,11 +20,12 @@ Multibyte fields such as CRC are always big-endian (the most significant byte go
 
 | Device Class | Address Range | Description |
 | ------------ | ------------- | ----------- |
-| thermostat   | 1900 - 20ff, usually 2001 | e.g. Infinity Touch Thermostat; maximum 1 per system; all the brains of the outfit are here |
+| legacy heat pump | 0e00 - 0eff, usually 0e01 | very old units no longer sold |
+| thermostat   | 1f00 - 20ff, usually 2001 | e.g. Infinity Touch Thermostat; maximum 1 per system. All the brains of the outfit are here. Uses address 1f01 during power-on bootstrap |
 | sensor       | 2100 - 28ff, usually 2201 | Infinity Smart Sensor SYSTXCCSMS01; maximum 8 per system; zone 1 sensor 2101, zone 2 2201, ... zone 8 2801 |
-| air handler / furnace | 4000 - 43ff, usually 4001, 4101, or 4201 | 58MVC at address 4001 |
-| heat pump    | 5000 - 53ff, usually 5001, 5101, or 5201 | 25VNA8 at address 5201 |
-| zone damper controller | 6000 - 61ff, usually 6001 | controls HRV/ERV and damper positions for a multi-zone system; maximum 2 per system; 6001 zones 1-4, 6101 zones 5-8 |
+| air handler / furnace | 4000 - 42ff, usually 4001, 4101, or 4201 | 58MVC at address 4001 |
+| heat pump    | 5000 - 56ff, usually 5001, 5101, 5201, or 5601 | 25VNA8 at address 5201 |
+| zone damper controller | 6000 - 61ff, usually 6001 or 6101 | controls HRV/ERV and damper positions for a multi-zone system; maximum 2 per system; 6001 zones 1-4, 6101 zones 5-8 |
 | NIM          | 8000 - 80ff, usually 8001 | controls a non-communicating air conditioner or HRV/ERV; maximum 1 per system |
 | SAM          | 9200 - 92ff, usually 9201 | provides an RS-232 ASCII interface to the system |
 | service tool | ?? | takes over from thermostat when servicing a heat pump, allows tech to control system from heat pump location |
@@ -50,6 +51,8 @@ Some writable registers are _segmented:_ each field belongs to one segment. Segm
 
 To read the register of a device, send it a READ frame containing a _three byte_ register number; the most significant (first) byte is always zero. If the device is functional, and if your frame was not stepped on by some other bus master, and if your register number is valid, the device will respond with an ACK06 frame that includes the register number followed by the contents of the register. If the device is not functional it will not respond; if your frame was clobbered by another sender your message will be ignored; and if your register number is invalid, the device will respond with a NACK frame.
 
+> _Note_ that you must be prepared to resend your READ until you receive an ACK06 (or NACK), since your READ may have been clobbered by another bus master. The SAM issues 9 READ frames before it gives up and moves on to the next register.
+
 Writing a register is more complex. You send a WRITE frame containing the three byte register number, followed by a three byte segment mask _if the register is segmented,_ followed by the new contents of the register. If the register is not segmented, the WRITE frame does not contain a segment mask and the WRITE will replace the contents of the entire register. If the register is segmented, the segment mask is required and it indicates which segments should be replaced by the data in the WRITE frame. The segment mask is the logical-OR of all the segment numbers that should be replaced by data in the WRITE frame.
 
 > _Note_ that regardless of the values in your segment mask, the WRITE frame must include "new contents" that span the whole length of the register. But for segments whose segment numbers are not OR'ed into the segment mask, those portions of the data are ignored.
@@ -71,9 +74,42 @@ then the device will respond with an ACK06 frame containing one data byte with v
 
 # Bootstrap Sequence
 
-When the system is initially powered on, it follows certain steps to determine the configuration of the system.
+When the system is initially powered on, it follows certain steps to determine the configuration of the system and initialize it. These steps were observed with an Infinity Touch WiFi Thermostat SYSTXCCITC01-B with firmware CESR131626-03.60, a 58MVC furnace with firmware CESR131312-13, NIM SYSTXCCNIM01 with firmware CESR131332-01, and SAM SYSTXCCSAM01 with firmware CESR131379-03.
 
-[TODO: find out what these are, because no one has written these down]
+During the bootstrap sequence, the device at address 1f01 controls the process. Usually (perhaps always) this is the thermostat. [TODO: test what happens when you boot a system with no thermostat.] This address informs all devices on the bus that the boot sequence is in progress. If a device acting as boot controller sees a frame from 1f01 (sent by a different device), it will cease acting as boot controller. While acting as boot controller, the device responds _only_ to address 1f01 and not to any other address it may have (e.g. when acting as thermostat).
+
+The bootstrap sequence starts by shutting down all heating or cooling systems. Controller 1f01 broadcasts a WRITE frame for register(0305) with value 0000 0000 0000 0000 0000 0000 (6 words, all zero). It then broadcasts a WRITE frame for LegacyHeatPumpStage(3e02) with value 00. It then broadcasts a WRITE frame for register(0605) with value 0000 0000 0000 00 (7 bytes, all zero). Interestingly it broadcasts each of these frames only once.
+
+The next step in the sequence is to probe for devices. The bootstrap controller starts by attempting to READ register(030a) from thermostat 2001 (twice). If a response is received, presumably the controller ends the bootstrap sequence.
+
+Probing continues by attempting to READ a sequence of registers from devices at various addresses. Each register is read twice before moving to the next. The sequence observed is:
+* heat pump 5601, queried for registers 0704, 0705, 0706, 0707, and 0715
+* air handler 4201, queried for registers 030d, 031b, and 0404
+* heat pump 5601 again
+* SAM 9201, queried for DeviceInfo(0104) [value]
+* zone damper 6001, queried for Temperatures(0302)
+* zone damper 6101, queried for Temperatures(0302)
+* air handler 4001, queried for register(041c) [NACK]
+* heat pump 5101, queried for register(061f)
+* heat pump 5201, queried for register(061f)
+* heat pump 5601, queried for register(061f)
+* NIM 8001, queried for register(3405) [value: 01 00 00]
+* heat pump 0e01, queried 10 times for LegacyHeatPumpTemperatures(3e01)
+* heat pump 0e01, queried 10 times for register(3e0a)
+* heat pump 5601 again
+* air handler 4201 again
+
+The next step in probing is to attempt to READ DeviceInfo(0104) from heat pump and air handler addresses. In our system, this starts with air handler 4001 which obtains an ACK06 response and then continues with 4201, 5001, 5101, 5201, 5401, and 5601, all of which receive no response.
+
+Next it attempts to READ AirHandler06(0306) from air handler 4001 which obtains an ACK06 response. It then attempts to read register(030a) from 4201, 5001, 5101, 5201, 5401, and 5601.
+
+The last step in probing is to attempt to READ from air handler 4201 the registers 0403, 0407, and 040b.
+
+At this point the _bootstrap sequence_ is complete. The thermostat has verified that it is the only thermostat on the bus, whether there is a NIM and/or SAM in the system, whether there are zone dampers, and the types of air handlers and heat pumps (if any) that are on the bus. The address 1f01 will no longer be used, and the thermostat 
+
+Air handler 4001 attempts to read register(030a) from device 4101 as soon as power is applied; it does not wait for the boot sequence to be initiated. It will continue these (almost always futile) attempts until its power is removed.
+
+A SAM that has been previously configured in a successful bootstrap sequence will continue its attempts to read registers from the thermostat 2001 while the bus is down and during the initial bootstrap process: SysTime(0202), register(0420), DeviceInfo(0104), register(3003), register(3005), register(3104), TStatCurrentParams(3b02), TStatUntitled(3b06).
 
 # Analysis
 
