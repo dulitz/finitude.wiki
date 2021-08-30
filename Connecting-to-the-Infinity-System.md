@@ -159,9 +159,9 @@ It then READs from LastStatus(031c) and observes that the new status code 0x20 h
 
 The status READs from air handler 4001 have continued (registers AirHandler06(0306), 300a, 0404, and 040d). Eventually 0306 starts to show a nonzero BlowerRPM and the last byte changes from 00 to 08, and register(0404) shows changed status. Then the thermostat writes to LastStatus(031c) with an initial byte of 0x2b.
 
-It then READs from LastStatus(031c) and observers that the new status code 0x2b has a new message and severity 1.
+It then READs from LastStatus(031c) and observes that the new status code 0x2b has a new message and severity 1. BlowerRPM continues to climb.
 
-It then WRITEs to LastStatus(031c) with an initial byte of 0x2b and the rest zeroes.
+It then WRITEs to LastStatus(031c) with an initial byte of 0x2b and the rest zeroes. It READs and observes that the new status code has a new message and severity 2. It then writes to register(0305) with all zeroes.
 
 ## Steady State Behavior
 
