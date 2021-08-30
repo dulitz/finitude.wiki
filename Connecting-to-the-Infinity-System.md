@@ -151,7 +151,7 @@ Later, after the initial control WRITEs, Temperatures(0302) is READ from both at
 
 Then UnknownOneByte(030e), UnknownThreeByte(0310), and UnknownThreeByteBookend(0311) are READ from both at about the same time.
 
-## Thermostat Initialization Phase 4: 
+## Thermostat Initialization Phase 4: Run the Fan
 
 This starts with several WRITEs to air handler 4001. The first is to LastStatus(031c) with an initial byte of 0x20 and the rest zeroes, and the second is to register(0305) with value 0000 0000 0330 0000 0000 0078 -- the 0330 word was zero in Phase 3. It continues to WRITE the same values to UntitledAirHandler03(0403), UntitledAirHandler(0409), and UntitledAirHandler07(0307) as it did in Phase 3.
 
