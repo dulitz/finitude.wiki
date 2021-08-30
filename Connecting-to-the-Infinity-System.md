@@ -24,7 +24,7 @@ Multibyte fields such as CRC are always big-endian (the most significant byte go
 | thermostat   | 1f00 - 20ff, usually 2001 | e.g. Infinity Touch Thermostat; maximum 1 per system. All the brains of the outfit are here. Uses address 1f01 during power-on bootstrap |
 | sensor       | 2100 - 28ff, usually 2201 | Infinity Smart Sensor SYSTXCCSMS01; maximum 8 per system; zone 1 sensor 2101, zone 2 2201, ... zone 8 2801 |
 | air handler / furnace | 4000 - 42ff, usually 4001, 4101, or 4201 | 58MVC at address 4001 |
-| heat pump    | 5000 - 56ff, usually 5001, 5101, 5201, or 5601 | 25VNA8 at address 5201 |
+| heat pump    | 5000 - 56ff, usually 5001, 5101, 5201, or 5601 | 25VNA8 at address 5201; higher addresses are newer technology |
 | zone damper controller | 6000 - 61ff, usually 6001 or 6101 | controls HRV/ERV and damper positions for a multi-zone system; maximum 2 per system; 6001 zones 1-4, 6101 zones 5-8 |
 | NIM          | 8000 - 80ff, usually 8001 | controls a non-communicating air conditioner or HRV/ERV; maximum 1 per system |
 | SAM          | 9200 - 92ff, usually 9201 | provides an RS-232 ASCII interface to the system |
