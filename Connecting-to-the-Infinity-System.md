@@ -115,7 +115,7 @@ At first, the thermostat reprobes for the most modern air handler 4201 and most 
 
 Next the thermostat probes for Infinity Smart Sensors at 2101 (the Smart Sensor for zone 1) through 2801 (the Smart Sensor for zone 8) using register(041e).
 
-Next it reprobes (again!) various registers for the most modern air handler 4201 and the most modern heat pump 5601. Next it probes DeviceInfo(0104) for modern air handlers and heat pumps: 4201, 5001, 5101, 5201, 5401, and 5601.
+Next it reprobes (again!) various registers for the most modern air handler 4201 and the most modern heat pump 5601. Then it probes DeviceInfo(0104) for modern air handlers and heat pumps: 4201, 5001, 5101, 5201, 5401, and 5601.
 
 ## Thermostat Initialization Phase 2: State Acquisition
 
@@ -123,11 +123,45 @@ At this point I'd say the thermostat is no longer looking for new devices, it's 
 
 It starts by reading AirHandler06(0306) from 4001, and then reads register(030a) from 4001, 4201, 5001, 5101, 5201, 5401, and 5601. Then it tries again to read from 4201 and 5601. It moves on to reading register(3405) from 6001, 6101, and the poor neglected NIM 8001, and then it reads a zillion heat pump state variables from every kind of heat pump, and Temperatures(0302) from the zone dampers 6001 and 6101. It finishes by reading registers 0402, 0403, and 0409 from air handler 4001. Well it doesn't quite finish, because it tries a bunch of those again (including the Smart Sensors). And then it finishes.
 
-## Thermostat Initialization Phase 3: Initial Control
+## Thermostat Initialization Phase 3: Shutdown Under Control
 
-The first three frames issued in the bootstrap process were writes to control registers to shut things down. Between then and now, no control register has been written. That needs to change sometime, and that time has finally come. You know that Phase 3 has begun when you see the first WRITE. In this phase, we will only WRITE to addresses that have responded to us in the past -- finally.
+The first three frames issued in the bootstrap process were writes to control registers to shut things down. Between then and now, no control register has been written. That needs to change sometime, and that time has finally come. You know that Phase 3 has begun when you see the first WRITE. In this phase, we will only WRITE to addresses that have responded to us in the past -- finally. We'll continue to shut things down but with more confidence and verification that the devices are listening to us.
 
-It starts by trying twice to WRITE register(0418) to air handler 4001, in my system receiving a NACK 0a both times. It then tries to READ register(041b), also receiving a NACK 0a. It then WRITEs to LastStatus(031c) with an initial byte of 0x21 and the rest zeroes. Receiving an ACK06 00, it moves on to READ register(0304). It briefly READs HRVStatus(
+The general strategy in this section is to keep re-issuing WRITE frames over a period of time until you're sure it "took." Likewise you keep re-issuing READ frames to verify state changes. These all interleave, but I will condense them to the core and break them out by device.
+
+### Air Handler 4001
+
+It tries to WRITE register(0418), in my system receiving a NACK 0a. It then tries to READ register(041b), also receiving a NACK 0a. It then WRITEs to LastStatus(031c) with an initial byte of 0x21 and the rest zeroes. Receiving an ACK06 00, it moves on to READ registers 0304, 0306, and 030a.
+
+It READs back LastStatus(031c) and observes that the initial byte is the same and the message and severity are populated (severity 3).
+
+It tries to WRITE register(0418) with value 5a030f, but gets NACK 0a in return. It then READs registers 0404 and 040d, getting NACK 0a for the latter. Later it READs 0402 and 0409 successfully.
+
+It WRITEs register(0305) with value 0000 0000 0000 0000 0000 0078, WRITEs UntitledAirHandler03(0403) with value 0001 0100, WRITEs UntitledAirHandler(0409) with value 0001 0000, and WRITEs UntitledAirHandler(0307) with value 0000 0000.
+
+### NIM 8001
+
+It READs HRVState(3404) and then issues a WRITE to turn it off. It then WRITEs all zeros to register(0305).
+
+### register(030d) and register(0316)
+
+Register(030d) is READ from air handler 4001, NIM 8001, and SAM 9201 at about the same time. Register(0316) is READ from air handler 4001 and NIM 8001 at about the same time.
+
+Later, after the initial control WRITEs, Temperatures(0302) is READ from both at about the same time.
+
+Then UnknownOneByte(030e), UnknownThreeByte(0310), and UnknownThreeByteBookend(0311) are READ from both at about the same time.
+
+## Thermostat Initialization Phase 4: 
+
+This starts with several WRITEs to air handler 4001. The first is to LastStatus(031c) with an initial byte of 0x20 and the rest zeroes, and the second is to register(0305) with value 0000 0000 0330 0000 0000 0078 -- the 0330 word was zero in Phase 3. It continues to WRITE the same values to UntitledAirHandler03(0403), UntitledAirHandler(0409), and UntitledAirHandler07(0307) as it did in Phase 3.
+
+It then READs from LastStatus(031c) and observes that the new status code 0x20 has a new message and severity 2.
+
+The status READs from air handler 4001 have continued (registers AirHandler06(0306), 300a, 0404, and 040d). Eventually 0306 starts to show a nonzero BlowerRPM and the last byte changes from 00 to 08, and register(0404) shows changed status. Then the thermostat writes to LastStatus(031c) with an initial byte of 0x2b.
+
+It then READs from LastStatus(031c) and observers that the new status code 0x2b has a new message and severity 1.
+
+It then WRITEs to LastStatus(031c) with an initial byte of 0x2b and the rest zeroes.
 
 ## Steady State Behavior
 
