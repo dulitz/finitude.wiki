@@ -105,7 +105,35 @@ Next it attempts to READ AirHandler06(0306) from air handler 4001 which obtains 
 
 The last step in probing is to attempt to READ from air handler 4201 the registers 0403, 0407, and 040b.
 
-At this point the _bootstrap sequence_ is complete. The thermostat has verified that it is the only thermostat on the bus, whether there is a NIM and/or SAM in the system, whether there are zone dampers, and the types of air handlers and heat pumps (if any) that are on the bus. The address 1f01 will no longer be used, and the thermostat 
+At this point the _bootstrap sequence_ is complete. The thermostat has verified that it is the only thermostat on the bus, whether there is a NIM and/or SAM in the system, whether there are zone dampers, and the types of air handlers and heat pumps, if any, that are on the bus. The address 1f01 will no longer be used, and the thermostat will begin responding (to the SAM, for example) at its usual address 2001.
+
+## Thermostat Initialization Phase 1: Re-probing
+
+Once the bootstrap sequence is complete, the thermostat knows that the system contains the minimum responsive devices needed to function, and it has reasonable assurance that there is no other device on the bus that thinks it's the thermostat (because it would have tried to be bootstrap controller). But it doesn't know the details of how to communicate with the system devices, and it can't be sure that no other devices are waiting to complete their self-tests and communicate. (Some devices might have different power sources, for example.) During the thermostat's initialization phase it will characterize the system it will later attempt to control.
+
+At first, the thermostat reprobes for the most modern air handler 4201 and most modern heat pump 5601. It reprobes for zone dampers 6001 and 6101. And it reprobes for legacy heat pumps 0e01 and 5001.
+
+Next the thermostat probes for Infinity Smart Sensors at 2101 (the Smart Sensor for zone 1) through 2801 (the Smart Sensor for zone 8) using register(041e).
+
+Next it reprobes (again!) various registers for the most modern air handler 4201 and the most modern heat pump 5601. Next it probes DeviceInfo(0104) for modern air handlers and heat pumps: 4201, 5001, 5101, 5201, 5401, and 5601.
+
+## Thermostat Initialization Phase 2: State Acquisition
+
+At this point I'd say the thermostat is no longer looking for new devices, it's trying to find the state of the devices it has. But just because an important device didn't respond in Phase 1 doesn't mean we won't ask it for its state here...
+
+It starts by reading AirHandler06(0306) from 4001, and then reads register(030a) from 4001, 4201, 5001, 5101, 5201, 5401, and 5601. Then it tries again to read from 4201 and 5601. It moves on to reading register(3405) from 6001, 6101, and the poor neglected NIM 8001, and then it reads a zillion heat pump state variables from every kind of heat pump, and Temperatures(0302) from the zone dampers 6001 and 6101. It finishes by reading registers 0402, 0403, and 0409 from air handler 4001. Well it doesn't quite finish, because it tries a bunch of those again (including the Smart Sensors). And then it finishes.
+
+## Thermostat Initialization Phase 3: Initial Control
+
+The first three frames issued in the bootstrap process were writes to control registers to shut things down. Between then and now, no control register has been written. That needs to change sometime, and that time has finally come. You know that Phase 3 has begun when you see the first WRITE. In this phase, we will only WRITE to addresses that have responded to us in the past -- finally.
+
+It starts by trying twice to WRITE register(0418) to air handler 4001, in my system receiving a NACK 0a both times. It then tries to READ register(041b), also receiving a NACK 0a. It then WRITEs to LastStatus(031c) with an initial byte of 0x21 and the rest zeroes. Receiving an ACK06 00, it moves on to READ register(0304). It briefly READs HRVStatus(
+
+## Steady State Behavior
+
+After initialization the thermostat will continue to periodically READ DeviceInfo(0104) from other devices, and the SAM will continue to periodically READ DeviceInfo(0104), TStatCurrentParams(3b02), TStatZoneParams(3b03), TStatUntitled(3b06) from the thermostat, to verify that bus communication continues.
+
+## Notes
 
 Air handler 4001 attempts to read register(030a) from device 4101 as soon as power is applied; it does not wait for the boot sequence to be initiated. It will continue these (almost always futile) attempts until its power is removed.
 
