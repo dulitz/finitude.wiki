@@ -43,7 +43,7 @@ For one register number, the fields are generally the same among all devices in 
 
 > _Example:_ Damper controller register 0319 is named `DamperState` and is read-only. It contains one field that is 8 bytes long. The first byte represents the damper position for zone 1, the second byte the damper position for zone 2, and so on up to zone 8. Damper position 0 represents a fully closed damper, while 0x0f represents a fully open damper. A damper position of 0xff means that this damper controller does not have that zone.
 
-The high order portion of the register number is the table number. A table is simply a group of registers. Tables have names stored in the device itself. While this fact is interesting, it's not helpful for our purposes. The registers within a single table may have some kind of similar purpose, or they may not.
+The high order portion of the register number is the table number. A table is simply a group of registers. Tables have metadata stored in the device itself: the name of the table, the registers in the table that are supported by that device, and whether each register is readable or writable. The registers within a single table may have some kind of similar purpose, or they may not.
 
 Some writable registers are _segmented:_ each field belongs to one segment. Segments are numbered as powers of two: the first segment is 1, the second 2, the third 4, the fourth 8, the fifth 0x10, etc.
 
